@@ -117,6 +117,13 @@ plugins = ["mypy_django_plugin.main"]
 # All of src is strict (owner decision, CONVENTIONS C7).
 strict = true
 warn_unused_ignores = true
+# Wagtail ships no type information, so its base classes and hooks are Any.
+allow_subclassing_any = true
+untyped_calls_exclude = ["notion_sync"]
+
+[[tool.mypy.overrides]]
+module = "wagtail_notion_sync.wagtail_hooks"
+disallow_untyped_decorators = false
 
 [[tool.mypy.overrides]]
 module = "wagtail_notion_sync.migrations.*"
