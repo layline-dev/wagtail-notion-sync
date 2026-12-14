@@ -1,0 +1,57 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n %}
+{% block main_content %}
+    <h2>{% trans "Preview an import" %}</h2>
+    {% if configs %}
+        <table class="listing">
+            <thead><tr><th>{% trans "Config" %}</th><th>{% trans "Importer" %}</th><th>{% trans "Options" %}</th></tr></thead>
+            <tbody>
+                {% for config in configs %}
+                    <tr>
+                        <td>{{ config.name }}</td>
+                        <td>{{ config.importer_key }}</td>
+                        <td>
+                            <form method="post" action="{% url 'wagtail_notion_sync_runs:preview' config.pk %}">
+                                {% csrf_token %}
+                                <label style="margin-inline-end: 1.5em; white-space: nowrap;"><input type="checkbox" name="publish" {% if config.publish_by_default %}checked{% endif %}> {% trans "Publish where allowed" %}</label>
+                                {% if can_force %}
+                                    <label style="margin-inline-end: 1.5em; white-space: nowrap;"><input type="checkbox" name="force"> {% trans "Import any status as a draft" %}</label>
+                                    <label style="margin-inline-end: 1.5em; white-space: nowrap;"><input type="checkbox" name="overwrite_wagtail_edits"> {% trans "Overwrite Wagtail edits" %}</label>
+                                {% endif %}
+                                <button type="submit" class="button button-small">{% trans "Preview" %}</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{% trans "No enabled import configs." %}</p>
+    {% endif %}
+
+    <h2>{% trans "History" %}</h2>
+    <table class="listing">
+        <thead><tr><th>{% trans "Run" %}</th><th>{% trans "Config" %}</th><th>{% trans "By" %}</th><th>{% trans "Status" %}</th><th>{% trans "Counts" %}</th><th>{% trans "Created" %}</th></tr></thead>
+        <tbody>
+            {% for run in runs %}
+                <tr>
+                    <td><a href="{% url 'wagtail_notion_sync_runs:detail' run.pk %}">{{ run }}</a></td>
+                    <td>{{ run.config|default:"-" }}</td>
+                    <td>{{ run.actor|default:"-" }}</td>
+                    <td>{{ run.get_status_display }}</td>
+                    <td>{% for action, count in run.counts.items %}{{ action }} {{ count }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                    <td>{{ run.created_at }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">{% trans "No runs yet." %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if runs.has_other_pages %}
+        <p>
+            {% if runs.has_previous %}<a href="?p={{ runs.previous_page_number }}">{% trans "Newer runs" %}</a>{% endif %}
+            {% blocktrans with number=runs.number total=runs.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktrans %}
+            {% if runs.has_next %}<a href="?p={{ runs.next_page_number }}">{% trans "Older runs" %}</a>{% endif %}
+        </p>
+    {% endif %}
+{% endblock %}

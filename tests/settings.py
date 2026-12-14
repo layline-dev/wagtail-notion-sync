@@ -14,6 +14,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 ROOT_URLCONF = "tests.urls"
 WAGTAIL_SITE_NAME = "Test site"
 WAGTAILADMIN_BASE_URL = "http://testserver"
+# Keeps the edit-view tests to the page form itself.
+WAGTAILADMIN_COMMENTS_ENABLED = False
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -37,6 +39,7 @@ INSTALLED_APPS = [
     "taggit",
     "notion_sync",
     "wagtail_notion_sync",
+    "tests.testapp",
 ]
 
 MIDDLEWARE = [
@@ -82,6 +85,8 @@ if TEST_DB == "postgres":
             "PORT": os.environ.get("PGPORT", "5432"),
         }
     }
+    # Wagtail's search index uses PostgreSQL's search fields there.
+    INSTALLED_APPS.append("django.contrib.postgres")
 elif TEST_DB == "sqlite":
     DATABASES = {
         "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}

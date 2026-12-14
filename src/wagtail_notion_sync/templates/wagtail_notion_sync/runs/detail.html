@@ -1,0 +1,64 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n %}
+{% block extra_css %}
+    {{ block.super }}
+    {% if run.status == "queued" or run.status == "running" %}<meta http-equiv="refresh" content="3">{% endif %}
+{% endblock %}
+{% block main_content %}
+    <p>
+        {% trans "Status" %}: <strong>{{ run.get_status_display }}</strong>.
+        {% trans "Config" %}: {{ run.config|default:"-" }}.
+        {% trans "Requested by" %}: {{ run.actor|default:"-" }}.
+        {% if run.publish %}{% trans "Publish requested." %}{% endif %}
+        {% if run.overwrite_wagtail_edits %}{% trans "Overwrites Wagtail edits." %}{% endif %}
+        {% if run.force %}{% trans "Any status imported as a draft." %}{% endif %}
+    </p>
+    {% if run.counts %}
+        <p>{% for action, count in run.counts.items %}{{ action }} {{ count }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    {% endif %}
+    {% if run.status == "succeeded" and run.counts.ERROR %}
+        <p class="help-block help-warning">{% blocktrans count counter=run.counts.ERROR %}The run finished, but {{ counter }} page could not be imported. See the reasons below.{% plural %}The run finished, but {{ counter }} pages could not be imported. See the reasons below.{% endblocktrans %}</p>
+    {% endif %}
+    {% if run.status == "queued" or run.status == "running" %}<p>{% trans "This page reloads until the run finishes." %}</p>{% endif %}
+    {% if run.error %}<p class="help-block help-critical">{{ run.error }}</p>{% endif %}
+    {% if run.preview_id %}<p><a href="{% url 'wagtail_notion_sync_runs:detail' run.preview_id %}">{% trans "The preview this applies" %}</a></p>{% endif %}
+
+    {% if can_apply %}
+        <form method="post" action="{% url 'wagtail_notion_sync_runs:apply' run.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="button">{% trans "Apply this preview" %}</button>
+        </form>
+    {% elif run.mode == "preview" and run.status == "succeeded" %}
+        <p>{{ apply_problem }}</p>
+    {% endif %}
+    {% if can_retry %}
+        <form method="post" action="{% url 'wagtail_notion_sync_runs:retry' run.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-secondary">{% trans "Retry as new run" %}</button>
+        </form>
+    {% endif %}
+
+    <table class="listing">
+        <thead>
+            <tr><th>{% trans "Action" %}</th><th>{% trans "Page" %}</th><th>{% trans "Reason" %}</th><th>{% trans "Publish" %}</th><th>{% trans "Wagtail edits" %}</th><th>{% trans "Warnings and dropped content" %}</th></tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+                <tr>
+                    <td>{{ item.action }}</td>
+                    <td>{% if item.page %}<a href="{% url 'wagtailadmin_pages:edit' item.page.pk %}">{{ item.title|default:item.notion_page_id }}</a>{% elif item.title %}{{ item.title }}{% else %}{% trans "(untitled)" %} <code>{{ item.notion_page_id }}</code>{% endif %}</td>
+                    <td>{{ item.reason }}{% if item.replaced_fields %}<br>{% trans "Replaces" %}: {{ item.replaced_fields|join:", " }}{% endif %}</td>
+                    <td>{% if item.publish %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}{% if item.publish_reason %} ({{ item.publish_reason }}){% endif %}</td>
+                    <td>{% if item.wagtail_edited %}{% trans "Edited in Wagtail" %}{% endif %}</td>
+                    <td>
+                        {% for warning in item.warnings %}{{ warning }}<br>{% endfor %}
+                        {% for what, count in item.dropped.items %}{% trans "Dropped" %} {{ what }}: {{ count }}<br>{% endfor %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">{% if run.status == "queued" or run.status == "running" %}{% trans "The run has not finished yet. Reload in a moment." %}{% else %}{% trans "No pages." %}{% endif %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if run.log %}<h2>{% trans "Log" %}</h2><pre>{{ run.log }}</pre>{% endif %}
+{% endblock %}

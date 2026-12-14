@@ -1,0 +1,9 @@
+{% load wagtailcore_tags %}<html><body>
+<h1>{{ page.title }}</h1>
+<p class="dek">{{ page.dek }}</p>
+<p class="author">{{ page.author.title }}</p>
+<ul class="tags">{% for tag in page.tags.all %}<li>{{ tag.name }}</li>{% endfor %}</ul>
+<ul class="topics">{% for topic in page.topics.all %}<li>{{ topic.title }}</li>{% endfor %}</ul>
+<p class="hero">{{ page.hero_image_id }}</p>
+{% for block in page.body %}{% include_block block %}{% endfor %}
+</body></html>
