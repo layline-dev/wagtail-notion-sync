@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
+First release.
+
 ### Added
 
 - `PageImporter`, `StatusPolicy`, `prop` readers and `register`: declare how a
@@ -30,4 +34,5 @@ All notable changes to this project are recorded here. The format follows
 - `wagtail_notion_sync_check`, system checks `E001` to `E006` and `W001` to
   `W003`, and the `page_imported` signal.
 
-[Unreleased]: https://github.com/layline-dev/wagtail-notion-sync/commits/main
+[Unreleased]: https://github.com/layline-dev/wagtail-notion-sync/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/layline-dev/wagtail-notion-sync/releases/tag/v0.1.0
