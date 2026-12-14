@@ -1,0 +1,180 @@
+name: CI
+
+# Runs on pull requests to main, against the PR merged into main. main
+# changes only through those merges, and the release workflow tests the tag
+# again before publishing. workflow_dispatch runs it on any branch by hand.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  test-sqlite:
+    name: py${{ matrix.python }} / wt${{ matrix.wagtail }} / dj${{ matrix.django }} / sqlite
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each supported Wagtail and Django pair, on the oldest and newest
+        # supported Python. Wagtail 7.4 supports Django 5.2 and 6.0 only.
+        python: ["3.12", "3.14"]
+        wagtail: ["7.4", "8.1"]
+        django: ["5.2", "6.0", "6.1"]
+        exclude:
+          - wagtail: "7.4"
+            django: "6.1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --frozen
+      - run: uv pip install "wagtail~=${{ matrix.wagtail }}.0" "django~=${{ matrix.django }}.0"
+      - run: uv run --no-sync python -c "import django, wagtail; print(django.__version__, wagtail.__version__)"
+      - run: uv run --no-sync pytest -m "not live"
+
+  test-postgres:
+    name: py${{ matrix.python }} / wt${{ matrix.wagtail }} / dj${{ matrix.django }} / postgres
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest and the newest supported combination.
+        include:
+          - { python: "3.12", wagtail: "7.4", django: "5.2" }
+          - { python: "3.14", wagtail: "8.1", django: "6.1" }
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: wagtail_notion_sync
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      WAGTAIL_NOTION_SYNC_TEST_DB: postgres
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: wagtail_notion_sync
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --frozen
+      - run: uv pip install "wagtail~=${{ matrix.wagtail }}.0" "django~=${{ matrix.django }}.0"
+      - run: uv run --no-sync pytest -m "not live"
+
+  lowest-bounds:
+    # The oldest versions the metadata allows, so the declared minimums are
+    # tested and not just claimed.
+    name: lowest allowed versions
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+      - run: uv venv
+      - run: uv pip install --resolution lowest-direct --group dev --editable .
+      - run: uv pip list
+      - run: uv run --no-sync pytest -m "not live"
+
+  coverage:
+    # One fixed environment, so the floor in pyproject.toml means one thing.
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      - run: uv run pytest -m "not live" --cov --cov-report=term
+
+  wheel:
+    # Builds the wheel, installs it alone, and runs the smoke test from
+    # outside the checkout, so a wheel that lacks a module cannot pass.
+    name: wheel installs and works
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - name: Smoke test
+        working-directory: ${{ runner.temp }}
+        run: |
+          uv venv plain
+          uv pip install --python plain/bin/python "$GITHUB_WORKSPACE"/dist/*.whl
+          plain/bin/python "$GITHUB_WORKSPACE/scripts/smoke_test.py"
+
+  canary:
+    # Early warning for the next Django and Wagtail releases. Allowed to fail,
+    # and not required checks.
+    name: py3.14 / ${{ matrix.name }} / sqlite
+    needs: lint
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: django main
+            spec: "django @ https://github.com/django/django/archive/main.tar.gz"
+          - name: wagtail main
+            spec: "wagtail @ https://github.com/wagtail/wagtail/archive/main.tar.gz"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.14"
+      - run: uv sync --frozen
+      - run: uv pip install "${{ matrix.spec }}"
+      - run: uv run --no-sync pytest -m "not live"
