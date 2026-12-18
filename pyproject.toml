@@ -37,7 +37,7 @@ dependencies = [
     # 7.4.0 to 7.4.2 fail Django's system checks with current django-treebeard
     # (treebeard.E001 on the collection manager); 7.4.3 is the first that passes.
     "wagtail>=7.4.3",
-    "django-notion-sync>=0.2.0,<0.3",
+    "django-notion-sync>=0.2.0,<0.4",
 ]
 
 [project.optional-dependencies]

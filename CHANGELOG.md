@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Support Django Notion Sync 0.3.0 while retaining compatibility with 0.2.0.
+
 ## [0.1.0] - 2026-12-14
 
 First release.
