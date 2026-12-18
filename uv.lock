@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -563,15 +563,16 @@ wheels = [
 
 [[package]]
 name = "django-notion-sync"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "notion-client" },
+    { name = "notion-core" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/86/83/19fdfd6f99aeec9db9f719fe328775c295469a8078379418bb3e04f0cb7a/django_notion_sync-0.2.0.tar.gz", hash = "sha256:282f843e9a55d3fe4c00e5410f8767b0ded2201dff4d3c59d10998f15e0b3da0", size = 125278, upload-time = "2026-12-14T03:32:20.109Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/75/0b/eb6654dcb299a30b22953cb1719662653a21e1f41aa55aad4c2359c6b04c/django_notion_sync-0.3.0.tar.gz", hash = "sha256:dc738af00c0fe9b960da786da2c894b59393b57eadd9b9d23e0ab468823259a2", size = 145891, upload-time = "2026-12-18T18:19:06.714Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ce/78/95488c682a94930b9fc96cf05c1690158de398ee194ef00eca0949cac5aa/django_notion_sync-0.2.0-py3-none-any.whl", hash = "sha256:af5458f1b77417c3e9c4f52382e09c327547213e202f971032409a579b2616f7", size = 77598, upload-time = "2026-12-14T03:32:18.837Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/eb/5312206430490da6d20a2ed27b5d3f271b7150fae3b759703056da42fd33/django_notion_sync-0.3.0-py3-none-any.whl", hash = "sha256:445f6b6240fd6a19fc8631577f1898780e1f8bf0b4d0f1942246aaa95b411793", size = 82061, upload-time = "2026-12-18T18:19:05.476Z" },
 ]
 
 [[package]]
@@ -989,6 +990,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/c0/e3/4ac01384e86e2c381c21b87a0fefcdfe6d65577ae3153fad27e7e96c5d9c/notion_client-3.1.0.tar.gz", hash = "sha256:516e31326f855ec34559289b57be4e27ad656062f51f594c8f4ee3a608ee333d", size = 38781, upload-time = "2026-05-12T08:54:44.363Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/08/08/12645b24044301cb0d7908ec068c55c0d5724f39372891a1a27d630fdf50/notion_client-3.1.0-py2.py3-none-any.whl", hash = "sha256:7e3935f4dbc11231d8ad1fe404112e278501520342eaa35f86456f0df44a8aca", size = 23092, upload-time = "2026-05-12T08:54:43.135Z" },
+]
+
+[[package]]
+name = "notion-core"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "httpx" },
+    { name = "notion-client" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/8b/9a/96d175b40d76b6196ce95ea6e7bea20f1b579513bdccff3a10435c2cb5dd/notion_core-0.1.0.tar.gz", hash = "sha256:4b5e7deee8fec332cff149a4619ddbd7de802b0ae5986e3e81cbc94b405f3a36", size = 46248, upload-time = "2026-12-18T17:37:00.754Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/52/71/95d04f03afc810dfd604a5a0ef93e4366ca61873c451cf5dd2fd2370ed99/notion_core-0.1.0-py3-none-any.whl", hash = "sha256:ede0a5c83f32440510c56b939a073df5aedad325ba3cdffe2c2d434d536182c2", size = 20729, upload-time = "2026-12-18T17:36:59.644Z" },
 ]
 
 [[package]]
@@ -1786,7 +1800,7 @@ dev = [
 requires-dist = [
     { name = "celery", marker = "extra == 'celery'", specifier = ">=5.4" },
     { name = "django", specifier = ">=5.2" },
-    { name = "django-notion-sync", specifier = ">=0.2.0,<0.3" },
+    { name = "django-notion-sync", specifier = ">=0.2.0,<0.4" },
     { name = "wagtail", specifier = ">=7.4.3" },
 ]
 provides-extras = ["celery"]
