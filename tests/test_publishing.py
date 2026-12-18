@@ -113,7 +113,7 @@ def test_rights_lost_before_apply_leave_a_draft(site, notion, downloader, editor
     options = RunOptions(publish=True, actor=publisher)
     importer = get_importer("blog")
     with reader("default") as session:
-        planned = Planner(importer, session, options).plan("ds")
+        planned = Planner(importer, session, options).plan(fn.SOURCE)
         assert planned.items[0].publish
         publisher.groups.clear()
         outcome = Applier(importer, session, options, None, fetch=downloader).apply(

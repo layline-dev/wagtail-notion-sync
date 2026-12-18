@@ -40,7 +40,7 @@ def body(*blocks: dict[str, Any]) -> list[dict[str, Any]]:
 def plan(key: str = "blog", **options: Any) -> Plan:
     importer = get_importer(key)
     with reader("default") as session:
-        return Planner(importer, session, RunOptions(**options)).plan("ds")
+        return Planner(importer, session, RunOptions(**options)).plan(fn.SOURCE)
 
 
 def apply(
@@ -49,7 +49,7 @@ def apply(
     importer = get_importer(key)
     opts = RunOptions(**options)
     with reader("default") as session:
-        result = Planner(importer, session, opts).plan("ds")
+        result = Planner(importer, session, opts).plan(fn.SOURCE)
         applier = Applier(
             importer, session, opts, None, fetch=downloader or (lambda url: None)
         )

@@ -22,8 +22,10 @@ NOT_FOUND = httpx.Response(
 
 
 def read(page_id):
+    parsed_id = canonical_id(page_id)
+    assert parsed_id is not None
     with reader("default") as session:
-        return _notion.read_page(session, page_id)
+        return _notion.read_page(session, parsed_id)
 
 
 def test_synced_blocks_read_their_original_and_child_pages_stay_out(notion):
@@ -74,7 +76,7 @@ def test_list_source_skips_trash(notion):
     notion.pages[gone]["in_trash"] = True
 
     with reader("default") as session:
-        stubs = list(_notion.list_source(session, "ds"))
+        stubs = list(_notion.list_source(session, fn.SOURCE))
 
     assert [s.id for s in stubs] == [canonical_id(keep)]
 
@@ -82,6 +84,9 @@ def test_list_source_skips_trash(notion):
 def test_titles_and_property_refresh(notion):
     page_id = notion.add_page({"Name": fn.title(" Ada "), "Hero": fn.files()})
     untitled = notion.add_page({"Hero": fn.files()})
+    page_id = canonical_id(page_id)
+    untitled = canonical_id(untitled)
+    assert page_id is not None and untitled is not None
 
     with reader("default") as session:
         assert _notion.read_title(session, page_id) == "Ada"
@@ -116,7 +121,7 @@ def plan_then_apply(notion, downloader, between):
     importer = get_importer("blog")
     options = RunOptions()
     with reader("default") as session:
-        planned = Planner(importer, session, options).plan("ds")
+        planned = Planner(importer, session, options).plan(fn.SOURCE)
         between()
         return Applier(importer, session, options, None, fetch=downloader).apply(
             planned.items[0]

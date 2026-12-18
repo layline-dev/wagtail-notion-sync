@@ -57,7 +57,7 @@ def test_an_update_stops_if_an_editor_saved_after_the_plan(
     importer = get_importer("blog")
     options = RunOptions()
     with reader("default") as session:
-        planned = Planner(importer, session, options).plan("ds")
+        planned = Planner(importer, session, options).plan(fn.SOURCE)
         assert str(planned.items[0].action) == "UPDATE"
         data = edit_form_data(latest(post))
         data["seo_title"] = "Editor draft"
@@ -266,7 +266,7 @@ def test_worker_refuses_a_bad_sleep(value):
 def test_long_pages_and_relations_are_read_across_pages(site, notion, downloader):
     notion.page_limit = 1
     topics = [
-        notion.add_page({"Name": fn.title(t)}, source="topics")
+        notion.add_page({"Name": fn.title(t)}, source=fn.TOPICS_SOURCE)
         for t in ("Python", "Django")
     ]
     prop_value = fn.relation(*topics[:1], has_more=True)

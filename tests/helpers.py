@@ -28,14 +28,17 @@ def body(*blocks: dict[str, Any]) -> list[dict[str, Any]]:
     return [fn.para("Notes before the body"), fn.divider(), *blocks]
 
 
-def plan(key: str = "blog", source: str | None = "ds", **options: Any) -> Plan:
+def plan(key: str = "blog", source: str | None = fn.SOURCE, **options: Any) -> Plan:
     importer = get_importer(key)
     with reader("default") as session:
         return Planner(importer, session, RunOptions(**options)).plan(source)
 
 
 def apply(
-    key: str = "blog", downloader: Any = None, source: str | None = "ds", **options: Any
+    key: str = "blog",
+    downloader: Any = None,
+    source: str | None = fn.SOURCE,
+    **options: Any,
 ) -> tuple[Plan, list[Outcome]]:
     importer = get_importer(key)
     opts = RunOptions(**options)
