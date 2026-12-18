@@ -6,6 +6,8 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-18
+
 ### Changed
 
 - Support Django Notion Sync 0.3.0 while retaining compatibility with 0.2.0.
@@ -38,5 +40,6 @@ First release.
 - `wagtail_notion_sync_check`, system checks `E001` to `E006` and `W001` to
   `W003`, and the `page_imported` signal.
 
-[Unreleased]: https://github.com/layline-dev/wagtail-notion-sync/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/layline-dev/wagtail-notion-sync/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/layline-dev/wagtail-notion-sync/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/layline-dev/wagtail-notion-sync/releases/tag/v0.1.0
