@@ -79,7 +79,9 @@ def test_missing_page_reference_is_a_skip(site, notion):
 
 
 def test_relation_reference_uses_imported_page_then_title(site, notion, downloader):
-    person_id = notion.add_page({"Name": fn.title("Ada Lovelace")}, [], source="people")
+    person_id = notion.add_page(
+        {"Name": fn.title("Ada Lovelace")}, [], source=fn.PEOPLE_SOURCE
+    )
     notion.add_page(post_props(Author=fn.relation(person_id)), body(fn.para("x")))
 
     result, _ = apply(downloader=downloader)
@@ -92,7 +94,7 @@ def test_relation_reference_uses_imported_page_then_title(site, notion, download
 
 
 def test_truncated_relation_is_completed_from_property_items(site, notion, downloader):
-    topic = notion.add_page({"Name": fn.title("Python")}, [], source="topics")
+    topic = notion.add_page({"Name": fn.title("Python")}, [], source=fn.TOPICS_SOURCE)
     prop = fn.relation(*[topic] * 25, has_more=True)
     page_id = notion.add_page(post_props(Topics=prop), body(fn.para("x")))
     notion.property_items[(page_id, prop["id"])] = [
@@ -291,7 +293,7 @@ def test_orphans_are_reported_for_a_full_source_preview(site, notion, downloader
     )
     page_id = notion.add_page(post_props(), body(fn.para("x")))
     apply(downloader=downloader, config=config)
-    notion.sources["ds"].remove(page_id)
+    notion.sources[fn.SOURCE].remove(page_id)
 
     result = plan(config=config)
 

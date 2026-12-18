@@ -15,6 +15,9 @@ import httpx
 import respx
 
 BASE = "https://api.notion.com/v1"
+SOURCE = "d" * 32
+PEOPLE_SOURCE = "e" * 32
+TOPICS_SOURCE = "f" * 32
 
 
 def new_id() -> str:
@@ -210,7 +213,7 @@ class FakeNotion:
         properties: dict[str, Any],
         blocks: list[dict[str, Any]] | None = None,
         *,
-        source: str | None = "ds",
+        source: str | None = SOURCE,
         page_id: str | None = None,
         edited: str = "2026-12-01T10:00:00.000Z",
     ) -> str:

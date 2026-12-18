@@ -31,7 +31,7 @@ def latest(post):
 def plan_then_apply(options, between, apply_options=None, downloader=None):
     importer = get_importer("blog")
     with reader("default") as session:
-        planned = Planner(importer, session, options).plan("ds")
+        planned = Planner(importer, session, options).plan(fn.SOURCE)
         between()
         applier = Applier(
             importer, session, apply_options or options, None, fetch=downloader
